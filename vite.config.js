@@ -27,7 +27,6 @@ export default defineConfig({
         rollupOptions: {
             input: {
                 app: resolve(process.cwd(), 'resources/js/app.js'),
-                main: resolve(process.cwd(), 'resources/css/main.css'),
             },
             output: {
                 entryFileNames: 'js/[name].js',
