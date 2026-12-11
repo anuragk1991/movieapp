@@ -33,6 +33,9 @@ jobs:
         run: npm audit --audit-level=moderate
       - name: Build production assets
         run: npm run production
+      - name: Verify Laravel Mix-compatible manifest
+        run: |
+          node -e "const fs=require('node:fs'); const m=JSON.parse(fs.readFileSync('public/mix-manifest.json','utf8')); for (const p of ['/js/app.js','/css/main.css']) { if (!m[p]) throw new Error('Missing manifest entry: '+p); if (!fs.existsSync('public'+m[p])) throw new Error('Missing built asset: '+m[p]); }"
       - name: Commit regenerated lockfile
         run: |
           if ! git diff --quiet -- package-lock.json; then
