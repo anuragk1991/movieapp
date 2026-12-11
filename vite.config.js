@@ -22,6 +22,7 @@ export default defineConfig({
     plugins: [legacyMixManifest],
     build: {
         outDir: 'public',
+        publicDir: false,
         emptyOutDir: false,
         cssCodeSplit: false,
         rollupOptions: {
