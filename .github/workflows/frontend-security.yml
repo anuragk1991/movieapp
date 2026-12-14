@@ -2,9 +2,9 @@ name: Frontend security and build
 
 on:
   push:
-    branches: [security/modernize-frontend-deps]
+    branches: [security/modernize-frontend-deps, security/read-only-frontend-ci-20261214]
   pull_request:
-    branches: [master]
+    branches: [master, security/modernize-frontend-deps]
 
 # Dependency installation, auditing, and builds do not need repository write access.
 permissions:
