@@ -1,0 +1,44 @@
+name: Frontend security and build
+
+on:
+  push:
+    branches: [security/modernize-frontend-deps, security/read-only-frontend-ci-20261214]
+  pull_request:
+    branches: [master, security/modernize-frontend-deps]
+
+# Dependency installation, auditing, and builds do not need repository write access.
+permissions:
+  contents: read
+
+concurrency:
+  group: movieapp-frontend-security-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source branch
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Audit dependencies
+        run: npm audit --audit-level=moderate
+
+      - name: Build production assets
+        run: npm run production
+
+      - name: Verify Laravel-compatible asset manifest
+        run: |
+          node -e "const fs=require('node:fs'); const m=JSON.parse(fs.readFileSync('public/mix-manifest.json','utf8')); for (const p of ['/js/app.js','/css/main.css']) { if (!m[p]) throw new Error('Missing manifest entry: '+p); if (!fs.existsSync('public'+m[p])) throw new Error('Missing built asset: '+m[p]); }"
